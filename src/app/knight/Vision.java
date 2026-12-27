@@ -17,7 +17,7 @@ class Vision {
   int[] cols=new int[w],rows=new int[h];
   for(int j=0;j<h;j+=3)for(int i=w/3;i<w;i++)if(color(pixels[j*w+i])==1)cols[i]++;
   int l=edge(cols,w/3,1,h/14),r=edge(cols,w-1,-1,h/14);
-  if(r-l<h*6/10||r-l>h)return false;
+  if(l<0||r<0||r-l<h*6/10||r-l>h)return false;
   for(int j=0;j<h;j++)for(int i=l;i<=r;i+=3)if(color(pixels[j*w+i])==1)rows[j]++;
   int t=edge(rows,0,1,h/14),u=edge(rows,h-1,-1,h/14);
   if(t<0||Math.abs((u-t)-(r-l))>h/48)return false;
@@ -86,7 +86,7 @@ class Vision {
 "000000000000000000000000000424434000000212113000000210012000000230030000000300013000000300003000000300003000000300003000003000000401002333333117",
  };
  int piece(int[] pix,int w,int i){
-  int best=99999,guess=0;
+  int best=99999,guess=0,king=0,base=99999,other=99999;
   for(int j=0;j<9;j++){
    String f=feature(pix,w,i,j==0?0:Chess.dx[j-1],j==0?0:Chess.dy[j-1]);
    if(j==0){
@@ -99,27 +99,47 @@ class Vision {
      int v=f.charAt(k)-cmp.charAt(k);diff+=v*v;if(diff>=best)break;
     }
     if(diff<best){best=diff;guess=code[t];}
+    // Compare the lower seven rows separately when a skin hides the crown.
+    int lower=0;
+    for(int k=60;k<144;k++){
+     int delta=f.charAt(k)-cmp.charAt(k);lower+=delta*delta;
+    }
+    if(Math.abs(code[t])==6){
+     if(lower<base){base=lower;king=code[t];}
+    }else other=Math.min(other,lower);
    }
    if(best<55)break;
   }
+  if(best>130&&base<330&&base+65<other)return king;
   return best>640?99:guess;
  }
- boolean read(int[] pix,int w,int h){
+ static boolean complete(int[] b){
+  int wk=0,bk=0,wp=0,bp=0,white=0,black=0;
+  for(int i=0;i<64;i++){
+   int a=b[i];if(Math.abs(a)>6)return false;
+   if(a==6)wk++;if(a==-6)bk++;
+   if(a==1)wp++;if(a==-1)bp++;
+   if(a>0)white++;if(a<0)black++;
+   if((i<8||i>=56)&&Math.abs(a)==1)return false;
+  }
+  return wk==1&&bk==1&&wp<=8&&bp<=8&&white<=16&&black<=16;
+ }
+ boolean read(int[] pix,int w,int h){return read(pix,w,h,false);}
+ boolean read(int[] pix,int w,int h,boolean tracking){
   if(!fit(pix,w,h))return false;
-  int up=0,down=0,wk=0,bk=0,pos=0,neg=0;
+  int up=0,down=0,unknown=0;
   for(int i=0;i<64;i++){
    int a=piece(pix,w,i);
-   if(a==99)return false;
+   if((i<8||i>=56)&&Math.abs(a)==1)a=99;
    board[i^56]=a;
-   if(a==6)wk++;if(a==-6)bk++;
-   if(a>0)pos++;if(a<0)neg++;
+   if(a==99){unknown++;continue;}
    if(i<16)up+=Integer.signum(a);
    if(i>=48)down+=Integer.signum(a);
    if((i<8||i>=56)&&Math.abs(a)==1)return false;
   }
   side=down>=up?1:-1;
   board[65]=-1;
-  return wk==1&&bk==1&&pos<=16&&neg<=16;
+  return tracking?unknown<=2:complete(board);
  }
  void orient(int s){
   if(s<0)for(int i=0;i<32;i++){int t=board[i];board[i]=board[63-i];board[63-i]=t;}

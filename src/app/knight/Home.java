@@ -19,13 +19,13 @@ public class Home extends Activity implements View.OnClickListener {
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff101922);
   LinearLayout box=new LinearLayout(this);box.setOrientation(1);int pad=dp(this,26);
   box.setPadding(pad,dp(this,54),pad,dp(this,56));scroll.addView(box,-1,-2);
-  label(box,"♞   KNIGHT    /    01",15,0xff6de0bd,0);
+  label(box,"♞   KNIGHT    /    02",15,0xff6de0bd,0);
   label(box,"Автоход",35,0xfff5f8fc,16);
   label(box,"Для тренировок, где разрешены подсказки и автоматические ходы.",16,0xffb8cadb,6);
   label(box,"1    Включи службу Knight",20,0xfff5f8fc,28);
   label(box,"В специальных возможностях открой установленные приложения и выбери Knight. Служба проверяет активное окно, делает снимки экрана и выполняет нажатия. Снимки обрабатываются в памяти и никуда не отправляются.",15,0xffb8cadb,8);
   label(box,"2    Открой шахматы в Roblox",20,0xfff5f8fc,22);
-  label(box,"Начни новую партию на синей доске. Держи телефон горизонтально. Когда появятся фигуры и начнётся игра, нажми ON. Цвет определяется по нижнему ряду. Если играешь чёрными, дождись первого хода белых или включи ON в начале.",15,0xffb8cadb,8);
+  label(box,"В любой момент партии дождись своего хода и нажми «Белые» или «Чёрные» по цвету своих фигур. Они должны быть снизу. Если сделал ход вручную, нажми STOP и снова выбери цвет в свой ход. При запуске с середины партии история рокировки и взятия на проходе неизвестна.",15,0xffb8cadb,8);
   label(box,"3    Останови одним нажатием",20,0xfff5f8fc,22);
   label(box,"Нажми STOP в любой момент. Если откроется выбор фигуры, выбери предложенную вручную. Для полного отключения выключи службу в настройках.",15,0xffb8cadb,8);
   label(box,"",12,0xffffffff,14);

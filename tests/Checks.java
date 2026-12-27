@@ -22,6 +22,26 @@ final class Checks {
   Session black=new Session();assert !black.update(frame(b,-1));assert black.update(frame(e4,-1));
   assert black.side==-1;
   Session quick=new Session();assert quick.update(frame(b,1));quick.sent(12+64*28);assert quick.update(frame(e5,1));
+  Session mid=new Session(1);
+  assert mid.update(frame(e5,1))&&mid.position[64]==0&&mid.position[65]==-1;
+  int[] nf3=play(e5,6,21),nc6=play(nf3,57,42);
+  assert new Session(-1).update(frame(nf3,-1));
+  mid.sent(6+64*21);
+  Vision obscured=frame(nc6,1);obscured.board[60]=99;
+  assert !new Session(1).update(obscured);
+  assert mid.update(obscured)&&Chess.eq(mid.position,nc6);
+  int[] ending=new int[66];ending[1]=6;ending[48]=-6;ending[44]=4;
+  assert new Session(1).update(frame(ending,1));
+  assert new Session(-1).update(frame(ending,-1));
+  Session loop=new Session(1);int[] state=b;
+  for(int i=0;i<20;i++){
+   assert loop.update(frame(state,1));
+   int from=i%2==0?6:21,to=i%2==0?21:6;
+   loop.sent(from+64*to);state=play(state,from,to);
+   assert !loop.update(frame(state,1));
+   state=play(state,63-from,63-to);
+  }
+  assert loop.update(frame(state,1));
   int[] ep=play(play(play(play(e4,48,40),28,36),51,35),36,43);
   assert ep[35]==0&&ep[43]==1;
   int[] castle=play(play(play(play(play(e5,6,21),57,42),5,26),62,45),4,6);
